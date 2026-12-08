@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Palette values follow DataFast's public theme (orange primary, light-blue
+ * visitors, coral revenue, teal accent); the CSS is ours. Components use the semantic utilities
+ * generated from @theme below (bg-surface, text-muted, border-line, bg-primary, text-error, ...)
+ * and never raw colours, so themes switch by swapping variables.
+ *
+ * Themes: <html data-theme="dark|light|system">. Dark is the default (index.html); "system"
+ * follows prefers-color-scheme. The top-bar toggle stores the choice in localStorage.
+ * An element can also carry data-theme="dark|light" to show its subtree in that theme (the
+ * realtime map's panels follow the map style).
+ * Text pairs are checked for WCAG AA (4.5:1) by src/test/contrast.test.ts; the *-text tokens are
+ * darkened/lightened variants of status colours used for text so they pass on both themes.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  /* Brand and status palette (same in both themes unless overridden) */
+  --dg-primary: #e16540; /* main brand: buttons, active state, revenue */
+  /* Text on primary buttons. White in the light theme (3.4:1 on #e16540: AA for bold/large text
+     and UI components); the dark theme uses near-black, which reads better on dark surfaces. */
+  --dg-primary-fg: #ffffff;
+  --dg-revenue: #e78468; /* revenue bars and highlights */
+  --dg-secondary: #8dcdff; /* visitors line/series */
+  --dg-accent: #00d7c0; /* teal */
+  --dg-info: #00b5ff;
+  --dg-success: #00a96e;
+  --dg-warning: #ffbe00;
+  --dg-error: #ff5861;
+  --dg-danger: #d42f3a; /* destructive buttons; white text passes AA (4.9:1) */
+  --dg-danger-fg: #ffffff;
+
+  /* Light theme surfaces and text */
+  --dg-bg: #fcfbfa; /* base-200: page */
+  --dg-surface: #ffffff; /* base-100: cards */
+  --dg-surface-2: #fbfaf9; /* base-300: hover, wells */
+  --dg-line: rgba(0, 0, 0, 0.06);
+  --dg-line-strong: rgba(0, 0, 0, 0.12);
+  --dg-text: #262626;
+  --dg-muted: #5c5c5c;
+  --dg-neutral: #282828;
+  /* Menu hover and pill tokens (shell names kept from the earlier sidebar frame). */
+  --dg-shell: #f2f1ee;
+  --dg-shell-hover: rgba(0, 0, 0, 0.045);
+  --dg-shell-card: #ffffff;
+  --dg-pill: #ffffff;
+  /* Highlighted row in a dropdown list (period list, command menu). */
+  --dg-selected: rgba(0, 0, 0, 0.06);
+  /* Selected menu item or segmented option: a raised card. */
+  --dg-raised: #ffffff;
+  --dg-raised-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  --dg-pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --dg-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --dg-primary-text: #b4401c; /* links/active labels in primary hue, AA on light surfaces */
+  --dg-success-text: #00754c;
+  --dg-warning-text: #8a6200;
+  --dg-error-text: #c8202b;
+  --dg-info-text: #00648f;
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  --dg-shell: #0f0f0f;
+  --dg-shell-hover: rgba(255, 255, 255, 0.05);
+  --dg-shell-card: #171717;
+  --dg-pill: #242424;
+  --dg-selected: rgba(255, 255, 255, 0.08);
+  --dg-raised: #2f2f2f;
+  --dg-raised-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --dg-pill-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --dg-card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --dg-primary-fg: #171717;
+  --dg-danger: #ff5861;
+  --dg-danger-fg: #171717;
+  --dg-accent: #00cdb7;
+  --dg-bg: #171717;
+  --dg-surface: #212121; /* base-200 */
+  --dg-surface-2: #262626; /* base-100 */
+  --dg-line: rgba(255, 255, 255, 0.08);
+  --dg-line-strong: rgba(255, 255, 255, 0.14);
+  --dg-text: #dedddc;
+  --dg-muted: #a3a3a3;
+  --dg-neutral: #4d4d4d;
+  --dg-primary-text: #f08a6a;
+  --dg-success-text: #00c27e;
+  --dg-warning-text: #ffbe00;
+  --dg-error-text: #ff6b73;
+  --dg-info-text: #33c4ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --dg-shell: #0f0f0f;
+    --dg-shell-hover: rgba(255, 255, 255, 0.05);
+    --dg-shell-card: #171717;
+    --dg-pill: #242424;
+    --dg-selected: rgba(255, 255, 255, 0.1);
+    --dg-pill-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --dg-card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --dg-primary-fg: #171717;
+    --dg-danger: #ff5861;
+    --dg-danger-fg: #171717;
+    --dg-accent: #00cdb7;
+    --dg-bg: #171717;
+    --dg-surface: #212121;
+    --dg-surface-2: #262626;
+    --dg-line: rgba(255, 255, 255, 0.08);
+    --dg-line-strong: rgba(255, 255, 255, 0.14);
+    --dg-text: #dedddc;
+    --dg-muted: #a3a3a3;
+    --dg-neutral: #4d4d4d;
+    --dg-primary-text: #f08a6a;
+    --dg-success-text: #00c27e;
+    --dg-warning-text: #ffbe00;
+    --dg-error-text: #ff6b73;
+    --dg-info-text: #33c4ff;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--dg-bg);
+  --color-surface: var(--dg-surface);
+  --color-surface-2: var(--dg-surface-2);
+  --color-line: var(--dg-line);
+  --color-line-strong: var(--dg-line-strong);
+  --color-text: var(--dg-text);
+  --color-muted: var(--dg-muted);
+  --color-neutral: var(--dg-neutral);
+  --color-shell: var(--dg-shell);
+  --color-shell-hover: var(--dg-shell-hover);
+  --color-shell-card: var(--dg-shell-card);
+  --color-pill: var(--dg-pill);
+  --color-selected: var(--dg-selected);
+  --shadow-pill: var(--dg-pill-shadow);
+  --shadow-card: var(--dg-card-shadow);
+  --color-primary: var(--dg-primary);
+  --color-primary-fg: var(--dg-primary-fg);
+  --color-danger: var(--dg-danger);
+  --color-danger-fg: var(--dg-danger-fg);
+  --color-primary-text: var(--dg-primary-text);
+  --color-revenue: var(--dg-revenue);
+  --color-secondary: var(--dg-secondary);
+  --color-visitors: var(--dg-secondary);
+  --color-accent: var(--dg-accent);
+  --color-info: var(--dg-info);
+  --color-success: var(--dg-success);
+  --color-warning: var(--dg-warning);
+  --color-error: var(--dg-error);
+  --color-info-text: var(--dg-info-text);
+  --color-success-text: var(--dg-success-text);
+  --color-warning-text: var(--dg-warning-text);
+  --color-error-text: var(--dg-error-text);
+  /* Chart series: visitors, revenue, teal, info */
+  --color-chart-1: var(--dg-secondary);
+  --color-chart-2: var(--dg-revenue);
+  --color-chart-3: var(--dg-accent);
+  --color-chart-4: var(--dg-info);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Always reserve the scrollbar's space, so pages don't shift sideways when one gets long enough
+   to scroll (or a dialog locks scrolling). */
+html {
+  scrollbar-gutter: stable;
+}
+
+html,
+body {
+  background: var(--dg-bg);
+  color: var(--dg-text);
+  font-family: var(--font-sans);
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"],
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--dg-primary);
+  outline-offset: 2px;
+}
+
+/*
+ * Selected states. Tabs and the top bar: dark text with a 2px underline in the text colour.
+ * Menu items and segmented options: a raised card. Brand orange stays for buttons and revenue.
+ */
+@utility sel-underline {
+  color: var(--dg-text);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--dg-text);
+}
+
+@utility sel-raised {
+  color: var(--dg-text);
+  font-weight: 500;
+  background-color: var(--dg-raised);
+  box-shadow: var(--dg-raised-shadow);
+}
